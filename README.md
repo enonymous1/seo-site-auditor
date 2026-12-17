@@ -34,9 +34,13 @@ Captured from the same seeded fictional demo data as the frozen Pages site
 | --- | --- |
 | ![Mobile light](screenshots/mobile-light.png) | ![Mobile dark](screenshots/mobile-dark.png) |
 
-| Research page (dark) | |
+| Research page (dark) | Research page (light) |
 | --- | --- |
-| ![Research page dark](screenshots/research-dark.png) | |
+| ![Research page dark](screenshots/research-dark.png) | ![Research page light](screenshots/research-light.png) |
+
+| Research page mobile (Pixel 7 emulation, dark) | |
+| --- | --- |
+| ![Research page mobile dark](screenshots/research-mobile-dark.png) | |
 
 ## Quick start (Docker)
 
@@ -111,7 +115,8 @@ SEOnaut and OpenSEO were compared from documentation only (Docker/MySQL
 and paid-API requirements respectively). Full method, scores, feature
 matrix, honest gaps, the Lighthouse SEO audit breakdown, and a
 Python vs Node crawling comparison: [docs/research.md](docs/research.md),
-also rendered in the app under Research (and on the frozen demo).
+also rendered in the app under Research (and on the frozen demo),
+with charts and diagrams drawn from the same figures.
 
 Short version: LibreCrawl is broader (JS rendering, PageSpeed,
 multi-user, XLSX/WARC), SiteOne is a stronger no-server CLI/CI tool,

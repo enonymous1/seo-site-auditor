@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 (2026-12-17)
+
+- Research page visual pass: benchmark bars with the self-graded
+  caveat, Lighthouse SEO weight bar, live-site severity stacks,
+  maintenance recency timeline, crawl pipeline and which-to-pick
+  cards, Python vs Node comparison cards, short-version and paid-data
+  callouts. Inline SVG/CSS from theme variables only, no chart
+  library and no external requests, live and frozen, light and dark.
+  Chart figures are test-guarded against `docs/research.md` so they
+  cannot drift from the prose.
+- Research layout: wider container, full-width tables with nowrap
+  dates and in-container scrolling on mobile, section anchor pills
+  with scrollspy, check/cross/partial marks in comparison tables.
+
 ## 0.2.0 (2026-12-17)
 
 - Research page in the UI (Audits | Research nav), rendered from

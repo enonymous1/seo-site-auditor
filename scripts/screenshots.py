@@ -49,6 +49,8 @@ def main() -> int:
                     ("mobile-light.png", "Pixel 7", "light", "/", False),
                     ("mobile-dark.png", "Pixel 7", "dark", "/runs/1", False),
                     ("research-dark.png", "Desktop Chrome", "dark", "/research/", False),
+                    ("research-light.png", "Desktop Chrome", "light", "/research/", False),
+                    ("research-mobile-dark.png", "Pixel 7", "dark", "/research/", False),
                 ]
                 for filename, device_name, mode, path, open_theme in shots:
                     device = dict(playwright.devices[device_name])

@@ -13,6 +13,17 @@ indexes, live keyword search volume, automated SERP rank tracking) is
 not: it generally requires a pay-as-you-go API key or a verified site
 account, which is why this tool deliberately excludes it.
 
+<!-- visual:short-version -->
+
+## How this crawler runs
+
+For reference, the shape of the tool these notes describe. The
+comparison below is about the checking and reporting surface, not the
+crawl mechanics, which are deliberately boring: polite, capped, and
+guarded.
+
+<!-- visual:pipeline -->
+
 ## Tool landscape: active and well-maintained only
 
 Verified via the GitHub API on 2026-12-16 (last push, stars, license).
@@ -29,6 +40,8 @@ excluded, with reasons.
 | SerpBear | towfiqi/serpbear | 2026-10-30 | 2,218 | MIT | No: rank tracking only, needs a paid SERP API |
 | Screaming Frog | n/a | n/a | n/a | Proprietary | No: closed source, free tier caps crawl size |
 | seo-auditor (robbiecalvin) | n/a | not found | n/a | n/a | No: repo no longer exists |
+
+<!-- visual:maintenance -->
 
 What each one is, in one line:
 
@@ -105,6 +118,8 @@ scored the fixture home SEO 100 and the planted-issue page SEO 92
 (only image-alt failed; structured data is a manual check): an
 excellent per-page lab tool, not a site crawler.
 
+<!-- visual:benchmark -->
+
 Two fixture bugs Lighthouse caught that we initially accepted, a
 relative `Sitemap:` line in robots.txt and relative canonicals, became
 new checks (`invalid-robots-txt`, `relative-canonical`) before release.
@@ -123,6 +138,8 @@ unchanged from 2026-12-16.
 No critical/high findings on either live site; the remaining items
 are length and heading-order polish. Lighthouse performance is the
 axis this tool does not measure at all.
+
+<!-- visual:severity -->
 
 ## Feature matrix (doc-based where marked)
 
@@ -161,12 +178,14 @@ prices).
 
 The Lighthouse SEO category is much smaller than its reputation:
 **10 scored audits, each binary pass/fail, plus 1 manual check**
-(Lighthouse 13.x). `is-crawlable` is weighted more heavily than the
-others, so a page blocked from indexing cannot score well no matter
-what else passes. Performance and Core Web Vitals are a separate
+(Lighthouse 13.x). `is-crawlable` is weighted about 4 against 1 for each of the other
+nine scored audits, about a third of the total weight, so a page
+blocked from indexing cannot score well no matter what else passes. Performance and Core Web Vitals are a separate
 category with a separate score; a 100 SEO score says nothing about
 speed, and PageSpeed Insights adds real-user field data on top of
 the same lab audits.
+
+<!-- visual:lighthouse-weights -->
 
 | Lighthouse SEO audit | What it checks | seo-site-auditor equivalent |
 | --- | --- | --- |
@@ -206,6 +225,8 @@ is where each one makes the work easier.
 | Deployment | Docker image with interpreter; wheels/venvs to manage | Docker image with node_modules; single-binary options are immature |
 | Data wrangling | pandas and friends if crawl data becomes analysis | Weaker; export to Python or a spreadsheet instead |
 
+<!-- visual:python-node -->
+
 The honest conclusion: **crawling is network-bound, and politeness
 caps dominate**. A crawler that respects robots.txt, crawl-delay, and
 a sane request rate spends nearly all of its time waiting on other
@@ -229,6 +250,8 @@ So the choice is about ecosystem fit, not speed:
   fire. None of those are language features.
 
 ## Which to pick
+
+<!-- visual:which-to-pick -->
 
 - **Fastest one-off URL inspection:** Lighthouse via Chrome DevTools,
   `npx lighthouse <url>`, or PageSpeed Insights (which adds real-user

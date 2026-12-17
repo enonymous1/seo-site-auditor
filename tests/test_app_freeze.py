@@ -127,7 +127,7 @@ def test_research_page_and_nav(tmp_path):
         assert 'rel="noopener noreferrer"' in anchor, anchor
     # Common footer on both pages.
     for page in (home, text):
-        assert "seo-site-auditor v0.2.0" in page
+        assert "seo-site-auditor v0.2.1" in page
         assert "MIT license" in page
         assert "local" in page and "SQLite" in page
 

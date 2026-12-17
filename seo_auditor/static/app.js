@@ -52,4 +52,30 @@
         });
     }, 1500);
   }
+
+  // Research section pills: highlight the section in view.
+  var pills = document.querySelectorAll(".section-pills a[href^='#']");
+  if (pills.length && "IntersectionObserver" in window) {
+    var byId = {};
+    pills.forEach(function (pill) {
+      byId[pill.getAttribute("href").slice(1)] = pill;
+    });
+    var spy = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && byId[entry.target.id]) {
+            pills.forEach(function (pill) {
+              pill.classList.remove("is-active");
+            });
+            byId[entry.target.id].classList.add("is-active");
+          }
+        });
+      },
+      { rootMargin: "-15% 0px -70% 0px" }
+    );
+    Object.keys(byId).forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) spy.observe(section);
+    });
+  }
 })();

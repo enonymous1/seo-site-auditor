@@ -12,12 +12,21 @@ from __future__ import annotations
 import html
 import re
 
+from .research_visuals import render_visual
+
 _LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 _BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 _ITALIC_RE = re.compile(r"(?<!\*)\*([^*\n]+)\*(?!\*)")
 _CODE_RE = re.compile(r"`([^`]+)`")
 _HEADING_RE = re.compile(r"^(#{1,4})\s+(.*)$")
 _TABLE_SEP_RE = re.compile(r"^\|[\s:|-]+\|$")
+_VISUAL_RE = re.compile(r"^<!--\s*visual:([a-z0-9-]+)\s*-->$")
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _slug(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "section"
 
 
 def _inline(text: str) -> str:
@@ -46,7 +55,18 @@ def _table(rows: list[str]) -> str:
     head = "".join(f"<th>{_inline(cell)}</th>" for cell in cells(rows[0]))
     body = ""
     for row in rows[2:]:
-        body += "<tr>" + "".join(f"<td>{_inline(cell)}</td>" for cell in cells(row)) + "</tr>"
+        rendered = ""
+        for cell in cells(row):
+            cls = ' class="nowrap"' if _DATE_RE.match(cell) else ""
+            mark = ""
+            if re.match(r"Yes($|[, (/])", cell):
+                mark = '<span class="mark mark-yes" aria-hidden="true">\u2713</span> '
+            elif re.match(r"No($|[, (/])", cell):
+                mark = '<span class="mark mark-no" aria-hidden="true">\u2715</span> '
+            elif re.match(r"Partial($|[, (/])", cell):
+                mark = '<span class="mark mark-partial" aria-hidden="true">\u25d0</span> '
+            rendered += f"<td{cls}>{mark}{_inline(cell)}</td>"
+        body += f"<tr>{rendered}</tr>"
     return (
         '<div class="table-wrap"><table>'
         f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody>"
@@ -87,12 +107,20 @@ def render_markdown(text: str) -> str:
                     index += 1
                 out.append(_table(rows))
                 continue
+        visual = _VISUAL_RE.match(stripped)
+        if visual:
+            flush_paragraph()
+            flush_list()
+            out.append(render_visual(visual.group(1)))
+            index += 1
+            continue
         heading = _HEADING_RE.match(stripped)
         if heading:
             flush_paragraph()
             flush_list()
             level = len(heading.group(1))
-            out.append(f"<h{level}>{_inline(heading.group(2))}</h{level}>")
+            title = heading.group(2)
+            out.append(f'<h{level} id="{_slug(title)}">{_inline(title)}</h{level}>')
         elif stripped in ("---", "***"):
             flush_paragraph()
             flush_list()
