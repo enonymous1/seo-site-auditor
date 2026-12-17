@@ -51,8 +51,13 @@ docker compose up --build
 
 Compose binds to localhost only: the UI has no login. Put it behind an
 authenticated reverse proxy before exposing it anywhere else. Audit
-history persists in the `auditor-data` volume. First run seeds one
-clearly-labelled fictional demo audit so the UI is not empty.
+history persists in the `auditor-data` volume. First run seeds four
+clearly-labelled fictional demo audits so the UI is not empty: a clean
+small business site, a messy legacy site, a thin JS-heavy site, and a
+robots-blocked site. Each is generated at seed time by running the real
+crawler and checks against in-repo fixture sites on `.test` domains, so
+the findings and exports are genuine tool output. An existing database
+is never reseeded or modified.
 
 ## Quick start (Python)
 

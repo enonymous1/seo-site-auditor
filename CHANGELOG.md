@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 (2026-12-17)
+
+- Seeded demo variety: the single 3-page demo audit is replaced by
+  four fictional audits (clean small business site, messy legacy
+  site, thin JS-heavy site, robots-blocked site), each generated at
+  seed time by running the real crawler and checks engine against
+  in-repo fixture sites on `.test` domains through an in-process
+  transport. Findings, page rows, and CSV/JSON exports are genuine
+  tool output. Dates are fixed and staggered; the run list sorts
+  newest first. The blocked run shows status `blocked` with the
+  robots refusal reason and zero pages fetched. Existing databases
+  are not reseeded.
+
 ## 0.2.1 (2026-12-17)
 
 - Research page visual pass: benchmark bars with the self-graded

@@ -13,24 +13,74 @@ def test_app_seeds_demo_and_exports(tmp_path):
     home = client.get("/")
     assert home.status_code == 200
     assert b"DEMO" in home.data
-    assert b"demo.example.test" in home.data
+    for host in (
+        b"clean-bakery.test",
+        b"messy-legacy.test",
+        b"thin-js-app.test",
+        b"robots-blocked.test",
+    ):
+        assert host in home.data
 
-    run = client.get("/runs/1")
+    # Run 3 is the messy legacy site (seeded chronologically, listed
+    # newest first): detail, filtering data, and exports have depth.
+    run = client.get("/runs/3")
     assert run.status_code == 200
     assert b"Findings" in run.data
+    assert b"duplicate-title" in run.data
+    assert b'data-severity="critical"' in run.data
 
-    status = client.get("/api/runs/1/status").get_json()
+    status = client.get("/api/runs/3/status").get_json()
     assert status["status"] == "done"
-    assert status["pages_crawled"] == 3
+    assert status["pages_crawled"] >= 20
+    assert status["summary"]["critical"] >= 1
 
-    csv_body = client.get("/runs/1/export.csv").data.decode()
+    csv_body = client.get("/runs/3/export.csv").data.decode()
     assert csv_body.startswith("severity,code,url,evidence,hint")
     assert "duplicate-title" in csv_body
+    assert len(csv_body.strip().splitlines()) > 10
 
-    payload = client.get("/runs/1/export.json").get_json()
-    assert payload["run"]["id"] == 1
+    payload = client.get("/runs/3/export.json").get_json()
+    assert payload["run"]["id"] == 3
+    assert len(payload["pages"]) >= 20
     assert payload["findings"]
     assert client.get("/healthz").get_json()["status"] == "ok"
+
+
+def test_seed_variety_profiles(tmp_path):
+    from seo_auditor.db import Database, seed_demo
+
+    db = Database(tmp_path / "seed.sqlite3")
+    run_ids = seed_demo(db)
+    assert run_ids is not None and len(run_ids) == 4
+    assert seed_demo(db) is None  # never reseeds a non-empty DB
+    runs = db.list_runs()
+    # Newest first, staggered fixed dates.
+    assert [r["created_at"] for r in runs] == sorted((r["created_at"] for r in runs), reverse=True)
+    by_host = {r["start_url"].split("/")[2]: r for r in runs}
+    assert all(r["is_demo"] for r in runs)
+
+    clean = by_host["clean-bakery.test"]
+    assert clean["status"] == "done" and clean["pages_crawled"] == 8
+    assert clean["summary"]["critical"] == 0 and clean["summary"]["high"] == 0
+    assert clean["summary"]["medium"] == 0 and 1 <= clean["summary"]["low"] <= 5
+
+    messy = by_host["messy-legacy.test"]
+    assert messy["status"] == "done" and messy["pages_crawled"] >= 20
+    assert messy["summary"]["critical"] >= 1 and messy["summary"]["high"] >= 1
+    messy_codes = {f["code"] for f in db.list_findings(messy["id"])}
+    assert {"broken-internal-link", "broken-external-link", "orphan-in-sitemap"} <= messy_codes
+    assert {"duplicate-title", "missing-meta-description", "canonical-other-host"} <= messy_codes
+
+    thin = by_host["thin-js-app.test"]
+    assert thin["status"] == "done" and thin["pages_crawled"] == 6
+    thin_codes = {f["code"] for f in db.list_findings(thin["id"])}
+    assert {"thin-content", "uncrawlable-anchor", "generic-link-text"} <= thin_codes
+
+    blocked = by_host["robots-blocked.test"]
+    assert blocked["status"] == "blocked"
+    assert blocked["pages_crawled"] == 0
+    assert "robots.txt disallows" in (blocked["aborted_reason"] or "")
+    assert db.list_pages(blocked["id"]) == []
 
 
 def test_static_demo_rejects_post(tmp_path):
@@ -46,10 +96,22 @@ def test_freeze_banner_forms_relative_links(tmp_path):
     index = (out / "index.html").read_text()
     assert "Static demo" in index
     assert "disabled" in index  # crawl form disabled, no fake interactivity
-    assert "demo.example.test" in index  # seeded fictional data present
-    run_page = (out / "runs" / "1" / "index.html").read_text()
-    assert "Static demo" in run_page
-    assert (out / "runs" / "1" / "export.json").exists()
+    for host in (
+        "clean-bakery.test",
+        "messy-legacy.test",
+        "thin-js-app.test",
+        "robots-blocked.test",
+    ):
+        assert host in index  # seeded fictional data present
+    for run_id in ("1", "2", "3", "4"):
+        run_page = (out / "runs" / run_id / "index.html").read_text()
+        assert "Static demo" in run_page
+        assert "DEMO" in run_page
+        assert (out / "runs" / run_id / "export.json").exists()
+        assert (out / "runs" / run_id / "export.csv").exists()
+    blocked_page = (out / "runs" / "1" / "index.html").read_text()
+    assert "blocked" in blocked_page
+    assert "robots.txt disallows" in blocked_page
     assert (out / "static" / "app.css").exists()
     # Every href/src is relative (works under /seo-site-auditor/ and file://)
     for html_file in out.rglob("*.html"):
@@ -127,7 +189,7 @@ def test_research_page_and_nav(tmp_path):
         assert 'rel="noopener noreferrer"' in anchor, anchor
     # Common footer on both pages.
     for page in (home, text):
-        assert "seo-site-auditor v0.2.1" in page
+        assert "seo-site-auditor v0.3.0" in page
         assert "MIT license" in page
         assert "local" in page and "SQLite" in page
 

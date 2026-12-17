@@ -41,18 +41,19 @@ def main() -> int:
                 if os.environ.get("SEO_SCREENSHOT_CHROME"):
                     launch_kwargs["executable_path"] = os.environ["SEO_SCREENSHOT_CHROME"]
                 browser = playwright.chromium.launch(**launch_kwargs)
+                # filename, device, theme, path, open theme menu, scroll to Past audits
                 shots = [
-                    ("desktop-light.png", "Desktop Chrome", "light", "/", False),
-                    ("desktop-dark.png", "Desktop Chrome", "dark", "/", False),
-                    ("run-detail-dark.png", "Desktop Chrome", "dark", "/runs/1", False),
-                    ("theme-menu-dark.png", "Desktop Chrome", "dark", "/", True),
-                    ("mobile-light.png", "Pixel 7", "light", "/", False),
-                    ("mobile-dark.png", "Pixel 7", "dark", "/runs/1", False),
-                    ("research-dark.png", "Desktop Chrome", "dark", "/research/", False),
-                    ("research-light.png", "Desktop Chrome", "light", "/research/", False),
-                    ("research-mobile-dark.png", "Pixel 7", "dark", "/research/", False),
+                    ("desktop-light.png", "Desktop Chrome", "light", "/", False, True),
+                    ("desktop-dark.png", "Desktop Chrome", "dark", "/", False, True),
+                    ("run-detail-dark.png", "Desktop Chrome", "dark", "/runs/3", False, False),
+                    ("theme-menu-dark.png", "Desktop Chrome", "dark", "/", True, False),
+                    ("mobile-light.png", "Pixel 7", "light", "/", False, True),
+                    ("mobile-dark.png", "Pixel 7", "dark", "/runs/3", False, False),
+                    ("research-dark.png", "Desktop Chrome", "dark", "/research/", False, False),
+                    ("research-light.png", "Desktop Chrome", "light", "/research/", False, False),
+                    ("research-mobile-dark.png", "Pixel 7", "dark", "/research/", False, False),
                 ]
-                for filename, device_name, mode, path, open_theme in shots:
+                for filename, device_name, mode, path, open_theme, scroll_runs in shots:
                     device = dict(playwright.devices[device_name])
                     context = browser.new_context(**device, color_scheme=mode)
                     page = context.new_page()
@@ -64,6 +65,11 @@ def main() -> int:
                     page.wait_for_timeout(400)
                     if open_theme:
                         page.click("#theme-button")
+                        page.wait_for_timeout(300)
+                    if scroll_runs:
+                        page.evaluate(
+                            "document.querySelectorAll('h2')[1].scrollIntoView({block: 'start'})"
+                        )
                         page.wait_for_timeout(300)
                     page.screenshot(path=str(OUT / filename))
                     viewport = device.get("viewport", {})

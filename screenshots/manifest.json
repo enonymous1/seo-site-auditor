@@ -39,7 +39,7 @@
     "emulation": true,
     "real_device": false,
     "theme_mode": "dark",
-    "path": "/runs/1",
+    "path": "/runs/3",
     "viewport": {
       "width": 1280,
       "height": 720
@@ -90,7 +90,7 @@
     "emulation": true,
     "real_device": false,
     "theme_mode": "dark",
-    "path": "/runs/1",
+    "path": "/runs/3",
     "viewport": {
       "width": 412,
       "height": 839

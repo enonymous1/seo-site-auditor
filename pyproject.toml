@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seo-site-auditor"
-version = "0.2.1"
+version = "0.3.0"
 description = "Self-hosted technical and on-page SEO crawler with a Flask UI, CLI, and SQLite history"
 readme = "README.md"
 license = "MIT"

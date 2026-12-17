@@ -9,8 +9,9 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .checks import Finding, summarise
-from .crawler import PageData, SiteData
+from .checks import Finding, run_checks, summarise
+from .crawler import CrawlConfig, Crawler, SiteData
+from .demo_sites import DEMO_SITES, demo_transport
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -66,11 +67,13 @@ class Database:
             self._conn.executescript(SCHEMA)
             self._conn.commit()
 
-    def create_run(self, start_url: str, is_demo: bool = False) -> int:
+    def create_run(
+        self, start_url: str, is_demo: bool = False, created_at: str | None = None
+    ) -> int:
         with self._lock:
             cursor = self._conn.execute(
                 "INSERT INTO runs (start_url, is_demo, created_at) VALUES (?, ?, ?)",
-                (start_url, int(is_demo), _now()),
+                (start_url, int(is_demo), created_at or _now()),
             )
             self._conn.commit()
             return int(cursor.lastrowid)
@@ -83,7 +86,16 @@ class Database:
             )
             self._conn.commit()
 
-    def finish_run(self, run_id: int, site: SiteData, findings: list[Finding]) -> None:
+    def finish_run(
+        self,
+        run_id: int,
+        site: SiteData,
+        findings: list[Finding],
+        *,
+        status: str = "done",
+        progress: str = "complete",
+        finished_at: str | None = None,
+    ) -> None:
         with self._lock:
             for page in site.pages:
                 data = asdict(page)
@@ -118,13 +130,15 @@ class Database:
                     ),
                 )
             self._conn.execute(
-                "UPDATE runs SET status = 'done', progress = 'complete', pages_crawled = ?,"
+                "UPDATE runs SET status = ?, progress = ?, pages_crawled = ?,"
                 " summary_json = ?, aborted_reason = ?, finished_at = ? WHERE id = ?",
                 (
+                    status,
+                    progress,
                     len(site.pages),
                     json.dumps(summarise(findings)),
                     site.aborted_reason,
-                    _now(),
+                    finished_at or _now(),
                     run_id,
                 ),
             )
@@ -140,7 +154,9 @@ class Database:
 
     def list_runs(self) -> list[dict]:
         with self._lock:
-            rows = self._conn.execute("SELECT * FROM runs ORDER BY id DESC").fetchall()
+            rows = self._conn.execute(
+                "SELECT * FROM runs ORDER BY created_at DESC, id DESC"
+            ).fetchall()
         return [self._run_dict(row) for row in rows]
 
     def get_run(self, run_id: int) -> dict | None:
@@ -190,77 +206,44 @@ class Database:
             return int(self._conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0])
 
 
-def seed_demo(db: Database) -> int | None:
-    """Insert one clearly-labelled fictional demo run if the DB is empty."""
+def seed_demo(db: Database) -> list[int] | None:
+    """Seed four clearly-labelled fictional demo audits if the DB is empty.
+
+    Each run is produced by crawling a fixture site (see demo_sites.py)
+    through an in-process transport and running the real checks engine,
+    so findings, page rows, and exports are genuine tool output. Dates
+    are fixed and staggered so the history list is deterministic.
+    """
     if db.run_count() > 0:
         return None
-    base = "https://demo.example.test"
-    filler = " ".join(["fictional demo content about widgets and gadgets"] * 30)
-    pages = [
-        PageData(
-            url=f"{base}/",
-            final_url=f"{base}/",
-            status=200,
-            content_type="text/html",
-            title="Demo Widgets: Home",
-            meta_description="Fictional demo storefront used to show the auditor UI.",
-            canonical=f"{base}/",
-            h1s=["Demo Widgets"],
-            headings=[(1, "Demo Widgets")],
-            lang="en",
-            viewport="width=device-width, initial-scale=1",
-            og={
-                "og:title": "Demo Widgets",
-                "og:description": "Fictional demo.",
-                "og:image": f"{base}/og.png",
-                "og:url": f"{base}/",
-                "og:image:width": "1200",
-                "og:image:height": "630",
-            },
-            twitter={"twitter:card": "summary_large_image"},
-            internal_links=[f"{base}/about", f"{base}/gone"],
-            word_count=240,
-            content_hash="demo-home",
-            response_ms=120,
-            size_bytes=8200,
-        ),
-        PageData(
-            url=f"{base}/about",
-            final_url=f"{base}/about",
-            status=200,
-            depth=1,
-            content_type="text/html",
-            title="Demo Widgets: Home",
-            h1s=[],
-            headings=[(2, "About us"), (4, "Our story")],
-            images=[{"src": f"{base}/team.png", "alt": None}],
-            internal_links=[f"{base}/"],
-            word_count=42,
-            content_hash="demo-about",
-            response_ms=3400,
-            size_bytes=6100,
-        ),
-        PageData(
-            url=f"{base}/gone",
-            final_url=f"{base}/gone",
-            status=404,
-            depth=1,
-            content_type="text/html",
-            response_ms=90,
-            size_bytes=900,
-        ),
-    ]
-    site = SiteData(start_url=f"{base}/", origin=base, pages=pages)
-    site.robots_present = True
-    site.robots_valid = True
-    site.sitemap_present = True
-    site.sitemap_valid = True
-    site.sitemap_urls = [f"{base}/", f"{base}/about", f"{base}/orphan"]
-    site.og_image_sizes = {f"{base}/og.png": (800, 418)}
-    from .checks import run_checks
-
-    findings = run_checks(site)
-    run_id = db.create_run(f"{base}/ (DEMO, fictional seeded data)", is_demo=True)
-    db.finish_run(run_id, site, findings)
-    _ = filler
-    return run_id
+    run_ids: list[int] = []
+    for demo in DEMO_SITES:
+        start_url = f"https://{demo.host}/"
+        config = CrawlConfig(start_url=start_url, max_pages=100, delay_seconds=0, concurrency=1)
+        crawler = Crawler(config, transport=demo_transport())
+        try:
+            site = crawler.crawl()
+        finally:
+            crawler.close()
+        status, progress = "done", "complete"
+        if not site.pages and site.skipped_robots:
+            site.aborted_reason = (
+                "robots.txt disallows crawling this site, so no pages were fetched. "
+                "The crawler respected the refusal."
+            )
+            status, progress = "blocked", "blocked by robots.txt"
+        run_id = db.create_run(
+            f"{start_url} (DEMO {demo.label}, fictional seeded data)",
+            is_demo=True,
+            created_at=demo.created_at,
+        )
+        db.finish_run(
+            run_id,
+            site,
+            run_checks(site),
+            status=status,
+            progress=progress,
+            finished_at=demo.finished_at,
+        )
+        run_ids.append(run_id)
+    return run_ids
