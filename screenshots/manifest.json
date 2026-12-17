@@ -1,0 +1,104 @@
+[
+  {
+    "file": "desktop-light.png",
+    "device_descriptor": "Desktop Chrome",
+    "emulation": true,
+    "real_device": false,
+    "theme_mode": "light",
+    "path": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "device_scale_factor": 1,
+    "is_mobile": false,
+    "has_touch": false,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+    "seeded_demo_data": true
+  },
+  {
+    "file": "desktop-dark.png",
+    "device_descriptor": "Desktop Chrome",
+    "emulation": true,
+    "real_device": false,
+    "theme_mode": "dark",
+    "path": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "device_scale_factor": 1,
+    "is_mobile": false,
+    "has_touch": false,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+    "seeded_demo_data": true
+  },
+  {
+    "file": "run-detail-dark.png",
+    "device_descriptor": "Desktop Chrome",
+    "emulation": true,
+    "real_device": false,
+    "theme_mode": "dark",
+    "path": "/runs/1",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "device_scale_factor": 1,
+    "is_mobile": false,
+    "has_touch": false,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+    "seeded_demo_data": true
+  },
+  {
+    "file": "theme-menu-dark.png",
+    "device_descriptor": "Desktop Chrome",
+    "emulation": true,
+    "real_device": false,
+    "theme_mode": "dark",
+    "path": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "device_scale_factor": 1,
+    "is_mobile": false,
+    "has_touch": false,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+    "seeded_demo_data": true
+  },
+  {
+    "file": "mobile-light.png",
+    "device_descriptor": "Pixel 7",
+    "emulation": true,
+    "real_device": false,
+    "theme_mode": "light",
+    "path": "/",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "device_scale_factor": 2.625,
+    "is_mobile": true,
+    "has_touch": true,
+    "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Mobile Safari/537.36",
+    "seeded_demo_data": true
+  },
+  {
+    "file": "mobile-dark.png",
+    "device_descriptor": "Pixel 7",
+    "emulation": true,
+    "real_device": false,
+    "theme_mode": "dark",
+    "path": "/runs/1",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "device_scale_factor": 2.625,
+    "is_mobile": true,
+    "has_touch": true,
+    "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Mobile Safari/537.36",
+    "seeded_demo_data": true
+  }
+]

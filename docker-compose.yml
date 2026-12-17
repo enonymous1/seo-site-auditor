@@ -1,0 +1,13 @@
+services:
+  seo-site-auditor:
+    build: .
+    # Localhost-only by default: the UI has no login. Put it behind an
+    # authenticated reverse proxy before exposing it anywhere else.
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - auditor-data:/data
+    restart: unless-stopped
+
+volumes:
+  auditor-data:

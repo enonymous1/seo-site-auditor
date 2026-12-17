@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Audits · seo-site-auditor{% endblock %}
+{% block content %}
+<h1>Site audits</h1>
+<p class="lede">Crawl a site you own (or have permission to audit) and get
+severity-ranked technical and on-page SEO findings. Robots.txt is respected
+by default; private/local targets are blocked unless explicitly enabled.</p>
+
+<section class="card">
+  <h2>New audit</h2>
+  {% if static_demo %}
+  <p class="muted">Crawling is disabled in this static demo. Run the
+  self-hosted app (<code>docker compose up</code>) to audit a real site.</p>
+  <form method="post" action="#" aria-disabled="true">
+    <label>Start URL <input type="url" name="start_url" placeholder="https://example.com/" disabled></label>
+    <button type="submit" disabled>Start audit (view-only demo)</button>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('start_audit') }}">
+    <label>Start URL
+      <input type="url" name="start_url" placeholder="https://example.com/" required>
+    </label>
+    <div class="form-grid">
+      <label>Max pages <input type="number" name="max_pages" value="100" min="1" max="5000"></label>
+      <label>Max depth <input type="number" name="max_depth" value="5" min="0" max="20"></label>
+      <label>Delay (s) <input type="number" name="delay_seconds" value="0.5" min="0" step="0.1"></label>
+      <label>Concurrency <input type="number" name="concurrency" value="1" min="1" max="4"></label>
+    </div>
+    <label class="check">
+      <input type="checkbox" name="ignore_robots" value="1">
+      Ignore robots.txt (only for sites you own)
+    </label>
+    <button type="submit">Start audit</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Past audits</h2>
+  {% if runs %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Site</th><th>Status</th><th>Pages</th><th>Findings</th><th>Started (UTC)</th></tr></thead>
+    <tbody>
+    {% for run in runs %}
+      <tr>
+        <td><a href="{{ url_for('run_detail', run_id=run.id) }}">{{ run.start_url }}</a>
+          {% if run.is_demo %}<span class="badge">DEMO</span>{% endif %}</td>
+        <td>{{ run.status }}</td>
+        <td>{{ run.pages_crawled }}</td>
+        <td>
+          <span class="sev sev-critical">{{ run.summary.get('critical', 0) }} critical</span>
+          <span class="sev sev-high">{{ run.summary.get('high', 0) }} high</span>
+          <span class="sev sev-medium">{{ run.summary.get('medium', 0) }} medium</span>
+          <span class="sev sev-low">{{ run.summary.get('low', 0) }} low</span>
+        </td>
+        <td>{{ run.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">No audits yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}seo-site-auditor{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ version }}">
+<script src="{{ url_for('static', filename='theme.js') }}?v={{ version }}"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="14.5" y1="14.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span>seo-site-auditor</span>
+  </a>
+  <div class="theme-menu">
+    <button id="theme-button" class="theme-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme"></button>
+    <div id="theme-dropdown" class="theme-dropdown" role="menu" hidden>
+      <button type="button" role="menuitemradio" data-theme-mode="light"></button>
+      <button type="button" role="menuitemradio" data-theme-mode="dark"></button>
+      <button type="button" role="menuitemradio" data-theme-mode="auto"></button>
+    </div>
+  </div>
+</header>
+{% if static_demo %}
+<div class="demo-banner" role="note">
+  Static demo — frozen seeded data (fictional). View-only: crawling runs in the
+  self-hosted app, not here.
+  <a href="https://github.com/enonymous1/seo-site-auditor" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+</div>
+{% endif %}
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  seo-site-auditor v{{ version }} · technical/on-page checks only — no backlink,
+  keyword, or rank data.
+  <a href="https://github.com/enonymous1/seo-site-auditor" target="_blank" rel="noopener noreferrer">GitHub</a>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}?v={{ version }}"></script>
+</body>
+</html>

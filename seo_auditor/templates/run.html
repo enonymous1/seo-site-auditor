@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Audit {{ run.id }} · seo-site-auditor{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('index') }}">← All audits</a></p>
+<h1>Audit: {{ run.start_url }}{% if run.is_demo %} <span class="badge">DEMO</span>{% endif %}</h1>
+<p class="muted">Status: <strong id="run-status">{{ run.status }}</strong> ·
+<span id="run-progress">{{ run.progress }}</span> ·
+{{ run.pages_crawled }} pages · started {{ run.created_at }} UTC</p>
+{% if run.aborted_reason %}<p class="alert">Aborted: {{ run.aborted_reason }}</p>{% endif %}
+
+<section class="summary-grid" aria-label="Findings by severity">
+  {% for sev in ["critical", "high", "medium", "low"] %}
+  <div class="summary-card sev-border-{{ sev }}">
+    <span class="summary-count">{{ run.summary.get(sev, 0) }}</span>
+    <span class="sev sev-{{ sev }}">{{ sev }}</span>
+  </div>
+  {% endfor %}
+</section>
+
+<p>
+  Export:
+  <a href="{{ url_for('export_csv', run_id=run.id) }}">CSV</a> ·
+  <a href="{{ url_for('export_json', run_id=run.id) }}">JSON</a>
+</p>
+
+<section class="card">
+  <h2>Findings</h2>
+  <div class="filter-row" role="group" aria-label="Filter findings by severity">
+    <button type="button" class="filter-btn is-active" data-filter="all">All</button>
+    {% for sev in ["critical", "high", "medium", "low"] %}
+    <button type="button" class="filter-btn" data-filter="{{ sev }}">{{ sev }}</button>
+    {% endfor %}
+    <input type="search" id="finding-search" placeholder="Filter by text…" aria-label="Filter findings by text">
+  </div>
+  <div class="table-wrap">
+  <table id="findings-table">
+    <thead><tr><th>Severity</th><th>Check</th><th>Page</th><th>Evidence</th><th>Fix</th></tr></thead>
+    <tbody>
+    {% for finding in findings %}
+      <tr data-severity="{{ finding.severity }}">
+        <td><span class="sev sev-{{ finding.severity }}">{{ finding.severity }}</span></td>
+        <td>{{ check_titles.get(finding.code, finding.code) }}<br><code>{{ finding.code }}</code></td>
+        <td class="url-cell">{{ finding.url }}</td>
+        <td>{{ finding.evidence }}</td>
+        <td>{{ finding.hint }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No findings{% if run.status == 'running' %} yet — crawl in progress{% endif %}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Pages crawled</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>URL</th><th>Status</th><th>Depth</th><th>Title</th><th>Words</th><th>Response</th></tr></thead>
+    <tbody>
+    {% for page in pages %}
+      <tr>
+        <td class="url-cell"><a href="{{ url_for('page_detail', run_id=run.id, page_id=page.id) }}">{{ page.url }}</a></td>
+        <td>{{ page.status if page.status is not none else '—' }}</td>
+        <td>{{ page.depth }}</td>
+        <td>{{ page.title or '—' }}</td>
+        <td>{{ page.word_count }}</td>
+        <td>{{ page.response_ms ~ ' ms' if page.response_ms is not none else '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% if run.status == 'running' and not static_demo %}
+<script>window.SEO_AUDITOR_RUN_ID = {{ run.id }};</script>
+{% endif %}
+{% endblock %}
