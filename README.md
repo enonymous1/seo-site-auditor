@@ -2,16 +2,16 @@
 
 Self-hosted technical and on-page SEO crawler: Flask + Jinja2 UI, SQLite
 history, Docker deployment, and a headless CLI for CI. It crawls a site you
-own (or have permission to audit) politely — robots.txt respected by
+own (or have permission to audit) politely: robots.txt respected by
 default, identifying User-Agent, crawl-delay honoured, HTTP 429 aborts the
-crawl — and reports 41 severity-ranked checks with evidence and a
+crawl, and reports 43 severity-ranked checks with evidence and a
 plain-language fix hint for each finding.
 
 **Live demo (frozen, fictional seeded data, view-only):**
 https://enonymous1.github.io/seo-site-auditor/
 
 > Scope, honestly: this is a technical/on-page auditor. It has **no
-> backlink index, no keyword search volume, and no SERP rank tracking** —
+> backlink index, no keyword search volume, and no SERP rank tracking**:
 > that data requires a paid API (e.g. DataForSEO) and is deliberately out
 > of scope. It does not render JavaScript and does not measure Core Web
 > Vitals; pair it with Lighthouse for per-page lab performance.
@@ -19,7 +19,7 @@ https://enonymous1.github.io/seo-site-auditor/
 ## Screenshots
 
 Captured from the same seeded fictional demo data as the frozen Pages site
-(Playwright device-descriptor emulation, not real devices — see
+(Playwright device-descriptor emulation, not real devices; see
 `screenshots/manifest.json`).
 
 | Desktop light | Desktop dark |
@@ -33,6 +33,10 @@ Captured from the same seeded fictional demo data as the frozen Pages site
 | Mobile light (Pixel 7 emulation) | Mobile dark (Pixel 7 emulation) |
 | --- | --- |
 | ![Mobile light](screenshots/mobile-light.png) | ![Mobile dark](screenshots/mobile-dark.png) |
+
+| Research page (dark) | |
+| --- | --- |
+| ![Research page dark](screenshots/research-dark.png) | |
 
 ## Quick start (Docker)
 
@@ -68,11 +72,12 @@ default 0.5), `--concurrency` (1–4, default 1), `--max-external`,
 private/loopback targets for local fixture/demo use; blocked by default
 as an SSRF guard).
 
-## What it checks (41)
+## What it checks (43)
 
 - **Status/links:** HTTP errors, fetch errors, broken internal links,
   broken external links (capped, HEAD with GET fallback), redirect
-  chains, redirect loops.
+  chains, redirect loops, generic anchor text ("click here"),
+  anchors crawlers cannot follow (missing/empty/`javascript:` href).
 - **Titles/meta:** missing/duplicate/too-long/too-short title and meta
   description.
 - **Headings/content:** missing/multiple H1, heading-order skips, thin
@@ -104,7 +109,9 @@ planted issues with no false positives on that fixture. LibreCrawl,
 SiteOne Crawler, and Lighthouse were also run against the same fixture;
 SEOnaut and OpenSEO were compared from documentation only (Docker/MySQL
 and paid-API requirements respectively). Full method, scores, feature
-matrix, and honest gaps: [docs/comparison.md](docs/comparison.md).
+matrix, honest gaps, the Lighthouse SEO audit breakdown, and a
+Python vs Node crawling comparison: [docs/research.md](docs/research.md),
+also rendered in the app under Research (and on the frozen demo).
 
 Short version: LibreCrawl is broader (JS rendering, PageSpeed,
 multi-user, XLSX/WARC), SiteOne is a stronger no-server CLI/CI tool,
@@ -123,7 +130,7 @@ that several larger tools do not report as findings.
   guard). `--allow-local` / `SEO_AUDITOR_ALLOW_LOCAL=1` disables that for
   local fixtures. The guard resolves DNS before fetching; a hostile DNS
   record could rebind between check and connect (TOCTOU), and when an
-  egress proxy resolves DNS the proxy is the SSRF boundary — do not
+  egress proxy resolves DNS the proxy is the SSRF boundary, so do not
   expose an unproxied instance to untrusted users.
 - The web UI has no authentication. Keep it on localhost or behind an
   authenticated reverse proxy.
@@ -137,11 +144,11 @@ that several larger tools do not report as findings.
 .venv/bin/python -m pytest -q
 ```
 
-Tests crawl only a local fixture site through an injected transport —
+Tests crawl only a local fixture site through an injected transport,
 never the live web. Screenshots regenerate with
 `python scripts/screenshots.py` (needs Playwright + Chromium; set
 `SEO_SCREENSHOT_CHROME` to reuse an installed Chromium build).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT: see [LICENSE](LICENSE).

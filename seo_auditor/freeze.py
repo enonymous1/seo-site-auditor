@@ -70,6 +70,7 @@ def freeze(out_dir: str | Path = "build/demo") -> list[Path]:
             written.append(target)
 
         write_page("/", "index.html")
+        write_page("/research/", "research/index.html")
         for run in runs:
             run_id = run["id"]
             write_page(f"/runs/{run_id}", f"runs/{run_id}/index.html")

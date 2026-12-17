@@ -160,6 +160,32 @@ CHECKS: dict[str, tuple[str, str, str]] = {
         "Very large HTML page",
         "Trim inline data/scripts; aim under ~500 KB of HTML.",
     ),
+    "generic-link-text": (
+        "low",
+        "Links with generic anchor text",
+        "Use descriptive link text that says where the link goes.",
+    ),
+    "uncrawlable-anchor": (
+        "medium",
+        "Anchors crawlers cannot follow",
+        "Give links a real href destination; use a button for click actions.",
+    ),
+}
+
+# Generic anchor phrases, following Lighthouse's link-text audit list
+# (plus "read more" / "more info", which say as little out of context).
+GENERIC_LINK_TEXT = {
+    "click here",
+    "click this",
+    "go",
+    "here",
+    "this",
+    "start",
+    "right here",
+    "more",
+    "learn more",
+    "read more",
+    "more info",
 }
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
@@ -384,6 +410,42 @@ def run_checks(site: SiteData) -> list[Finding]:
                 findings.append(
                     _finding("broken-internal-link", url, f"Links to {link} (HTTP {target.status})")
                 )
+        generic = [
+            anchor
+            for anchor in page.anchors
+            if anchor.get("text", "").strip().lower().strip(".!") in GENERIC_LINK_TEXT
+        ]
+        if generic:
+            examples = ", ".join(
+                f"{anchor['text']!r} -> {anchor.get('href') or '(no href)'}"
+                for anchor in generic[:3]
+            )
+            findings.append(
+                _finding(
+                    "generic-link-text",
+                    url,
+                    f"{len(generic)} generic link(s): {examples}",
+                )
+            )
+        uncrawlable = [
+            anchor
+            for anchor in page.anchors
+            if not (anchor.get("href") or "").strip()
+            or (anchor.get("href") or "").strip().lower().startswith("javascript:")
+        ]
+        if uncrawlable:
+            examples = ", ".join(
+                f"{anchor.get('text') or '(no text)'!r} href={anchor.get('href')!r}"
+                for anchor in uncrawlable[:3]
+            )
+            findings.append(
+                _finding(
+                    "uncrawlable-anchor",
+                    url,
+                    f"{len(uncrawlable)} anchor(s) with missing, empty, or "
+                    f"javascript: href: {examples}",
+                )
+            )
         for link in page.external_links:
             if link in site.external_status:
                 status = site.external_status[link]

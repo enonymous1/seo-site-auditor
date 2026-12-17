@@ -1,4 +1,4 @@
-// Findings filtering (works on frozen demo pages too — it only hides
+// Findings filtering (works on frozen demo pages too, since it only hides
 // already-rendered rows) and live crawl progress polling.
 (function () {
   "use strict";

@@ -109,7 +109,7 @@ def _add(path, body, status=200, content_type="text/html; charset=utf-8", header
 _add(
     "/",
     _page(
-        "Fixture Home — A Properly Sized Title",
+        "Fixture Home: A Properly Sized Title",
         "The fixture home page, clean except for its planted broken outbound links.",
         f"<h1>Fixture home</h1><p>{FILLER}</p><nav>{LINKS}</nav>"
         '<a href="https://example.invalid/dead">broken external</a>'

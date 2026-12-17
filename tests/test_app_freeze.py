@@ -106,3 +106,48 @@ def test_screenshot_manifest_matches_files():
     assert ("Desktop Chrome", "dark") in modes
     assert ("Pixel 7", "light") in modes
     assert ("Pixel 7", "dark") in modes
+
+
+def test_research_page_and_nav(tmp_path):
+    app = create_app(db_path=str(tmp_path / "test.sqlite3"))
+    client = app.test_client()
+    home = client.get("/").data.decode()
+    assert ">Audits</a>" in home and ">Research</a>" in home
+    assert 'href="/research/"' in home
+    research = client.get("/research/")
+    assert research.status_code == 200
+    text = research.data.decode()
+    assert "Tool landscape" in text
+    assert "Lighthouse" in text and "is-crawlable" in text
+    assert "Python vs Node" in text
+    assert "Which to pick" in text
+    # External links in rendered research open in a new tab.
+    for anchor in re.findall(r'<a [^>]*href="https?://[^>]*>', text):
+        assert 'target="_blank"' in anchor, anchor
+        assert 'rel="noopener noreferrer"' in anchor, anchor
+    # Common footer on both pages.
+    for page in (home, text):
+        assert "seo-site-auditor v0.2.0" in page
+        assert "MIT license" in page
+        assert "local" in page and "SQLite" in page
+
+
+def test_freeze_includes_research_nav_footer(tmp_path):
+    out = tmp_path / "demo"
+    freeze(out)
+    research = (out / "research" / "index.html").read_text()
+    assert "Tool landscape" in research
+    assert "Static demo" in research
+    assert "Static demo with fictional seeded data" in research  # footer label
+    index = (out / "index.html").read_text()
+    assert 'href="research/index.html"' in index  # nav + footer, relative
+    assert 'href="../index.html"' in research  # Audits nav back home
+    assert "MIT license" in index
+
+
+def test_no_em_dashes_in_user_facing_copy():
+    paths = [ROOT / "README.md", ROOT / "CHANGELOG.md", ROOT / "AGENTS.md"]
+    paths += sorted((ROOT / "docs").glob("*.md"))
+    paths += sorted((ROOT / "seo_auditor" / "templates").glob("*.html"))
+    for path in paths:
+        assert "\u2014" not in path.read_text(), f"em dash in {path}"

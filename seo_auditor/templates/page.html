@@ -9,15 +9,15 @@
 <section class="card">
   <h2>Extracted data</h2>
   <dl class="detail-grid">
-    <dt>Status</dt><dd>{{ page.status if page.status is not none else '—' }}</dd>
-    <dt>Title</dt><dd>{{ page.data.title or '—' }}</dd>
-    <dt>Meta description</dt><dd>{{ page.data.meta_description or '—' }}</dd>
-    <dt>Canonical</dt><dd>{{ page.data.canonical or '—' }}</dd>
-    <dt>H1</dt><dd>{{ page.data.h1s | join('; ') or '—' }}</dd>
-    <dt>Lang / viewport</dt><dd>{{ page.data.lang or '—' }} / {{ page.data.viewport or '—' }}</dd>
+    <dt>Status</dt><dd>{{ page.status if page.status is not none else '-' }}</dd>
+    <dt>Title</dt><dd>{{ page.data.title or '-' }}</dd>
+    <dt>Meta description</dt><dd>{{ page.data.meta_description or '-' }}</dd>
+    <dt>Canonical</dt><dd>{{ page.data.canonical or '-' }}</dd>
+    <dt>H1</dt><dd>{{ page.data.h1s | join('; ') or '-' }}</dd>
+    <dt>Lang / viewport</dt><dd>{{ page.data.lang or '-' }} / {{ page.data.viewport or '-' }}</dd>
     <dt>Words</dt><dd>{{ page.word_count }}</dd>
-    <dt>Response</dt><dd>{{ page.response_ms ~ ' ms' if page.response_ms is not none else '—' }}</dd>
-    <dt>Size</dt><dd>{{ page.size_bytes ~ ' bytes' if page.size_bytes is not none else '—' }}</dd>
+    <dt>Response</dt><dd>{{ page.response_ms ~ ' ms' if page.response_ms is not none else '-' }}</dd>
+    <dt>Size</dt><dd>{{ page.size_bytes ~ ' bytes' if page.size_bytes is not none else '-' }}</dd>
     <dt>Internal links</dt><dd>{{ page.data.internal_links | length }}</dd>
     <dt>External links</dt><dd>{{ page.data.external_links | length }}</dd>
     <dt>Images</dt><dd>{{ page.data.images | length }}</dd>
@@ -30,7 +30,7 @@
   <ul class="finding-list">
     {% for finding in findings %}
     <li><span class="sev sev-{{ finding.severity }}">{{ finding.severity }}</span>
-      <strong>{{ finding.code }}</strong> — {{ finding.evidence }}<br>
+      <strong>{{ finding.code }}</strong>: {{ finding.evidence }}<br>
       <span class="muted">{{ finding.hint }}</span></li>
     {% endfor %}
   </ul>

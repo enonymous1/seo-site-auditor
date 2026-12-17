@@ -61,7 +61,7 @@ def _audit(args: argparse.Namespace) -> int:
         if site.aborted_reason:
             lines.append(f"ABORTED: {site.aborted_reason}")
         for finding in findings:
-            lines.append(f"[{finding.severity}] {finding.code} {finding.url} — {finding.evidence}")
+            lines.append(f"[{finding.severity}] {finding.code} {finding.url}: {finding.evidence}")
         output = "\n".join(lines)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as handle:

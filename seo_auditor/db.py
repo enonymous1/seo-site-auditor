@@ -202,7 +202,7 @@ def seed_demo(db: Database) -> int | None:
             final_url=f"{base}/",
             status=200,
             content_type="text/html",
-            title="Demo Widgets — Home",
+            title="Demo Widgets: Home",
             meta_description="Fictional demo storefront used to show the auditor UI.",
             canonical=f"{base}/",
             h1s=["Demo Widgets"],
@@ -230,7 +230,7 @@ def seed_demo(db: Database) -> int | None:
             status=200,
             depth=1,
             content_type="text/html",
-            title="Demo Widgets — Home",
+            title="Demo Widgets: Home",
             h1s=[],
             headings=[(2, "About us"), (4, "Our story")],
             images=[{"src": f"{base}/team.png", "alt": None}],
@@ -260,7 +260,7 @@ def seed_demo(db: Database) -> int | None:
     from .checks import run_checks
 
     findings = run_checks(site)
-    run_id = db.create_run(f"{base}/ (DEMO — fictional seeded data)", is_demo=True)
+    run_id = db.create_run(f"{base}/ (DEMO, fictional seeded data)", is_demo=True)
     db.finish_run(run_id, site, findings)
     _ = filler
     return run_id

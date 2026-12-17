@@ -45,7 +45,7 @@
         <td>{{ finding.hint }}</td>
       </tr>
     {% else %}
-      <tr><td colspan="5" class="muted">No findings{% if run.status == 'running' %} yet — crawl in progress{% endif %}.</td></tr>
+      <tr><td colspan="5" class="muted">No findings{% if run.status == 'running' %} yet, crawl in progress{% endif %}.</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -61,11 +61,11 @@
     {% for page in pages %}
       <tr>
         <td class="url-cell"><a href="{{ url_for('page_detail', run_id=run.id, page_id=page.id) }}">{{ page.url }}</a></td>
-        <td>{{ page.status if page.status is not none else '—' }}</td>
+        <td>{{ page.status if page.status is not none else '-' }}</td>
         <td>{{ page.depth }}</td>
-        <td>{{ page.title or '—' }}</td>
+        <td>{{ page.title or '-' }}</td>
         <td>{{ page.word_count }}</td>
-        <td>{{ page.response_ms ~ ' ms' if page.response_ms is not none else '—' }}</td>
+        <td>{{ page.response_ms ~ ' ms' if page.response_ms is not none else '-' }}</td>
       </tr>
     {% endfor %}
     </tbody>

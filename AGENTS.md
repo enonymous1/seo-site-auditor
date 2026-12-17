@@ -27,14 +27,14 @@ Always:
   HTTP 429 aborts the crawl.
 - Keep the SSRF guard on by default; `--allow-local` /
   `SEO_AUDITOR_ALLOW_LOCAL=1` is the only bypass.
-- Tests crawl the fixture site via injected transport only — never the
+- Tests crawl the fixture site via injected transport only, never the
   live web. Ground truth lives in `benchmark/fixture_site.py`; a new
   check needs a planted fixture issue or a focused unit test.
 - The frozen demo is seeded fictional data only. `freeze()` takes no
   DB/path argument on purpose; keep it that way.
 - Light/Dark/Auto theme control, one palette (signal teal on slate),
   cache-busted static assets (`?v={{ version }}`), external links in a
-  new tab — all guard-tested.
+  new tab, all guard-tested.
 
 Ask first:
 - Adding a dependency, changing the SQLite schema, or adding any
@@ -50,10 +50,11 @@ Never:
 
 ## Further context
 
-- `README.md` — scope, checks, safety notes; keep truthful when
+- `README.md`: scope, checks, safety notes; keep truthful when
   behavior changes.
-- `docs/comparison.md` — benchmark method/results vs other tools; read
-  before updating any comparison claim.
-- `docs/workflows.md` — each workflow/action, vendor, and usage.
-- `.github/workflows/` — CI, split validate/build/deploy Pages freeze,
+- `docs/research.md`: tool landscape, benchmark method/results,
+  Lighthouse breakdown, Python vs Node; read before updating any
+  comparison claim. It is also rendered as the in-app Research page.
+- `docs/workflows.md`: each workflow/action, vendor, and usage.
+- `.github/workflows/`: CI, split validate/build/deploy Pages freeze,
   tag release; preserve the split.

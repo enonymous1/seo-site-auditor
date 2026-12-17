@@ -2,7 +2,7 @@
 """Capture the README screenshot set from seeded fictional demo data.
 
 Desktop shots use Playwright's Desktop Chrome descriptor; mobile shots use
-the Pixel 7 descriptor (device metrics, touch, mobile UA) — emulation,
+the Pixel 7 descriptor (device metrics, touch, mobile UA), emulation,
 labelled as such in screenshots/manifest.json, not a real device.
 """
 
@@ -48,6 +48,7 @@ def main() -> int:
                     ("theme-menu-dark.png", "Desktop Chrome", "dark", "/", True),
                     ("mobile-light.png", "Pixel 7", "light", "/", False),
                     ("mobile-dark.png", "Pixel 7", "dark", "/runs/1", False),
+                    ("research-dark.png", "Desktop Chrome", "dark", "/research/", False),
                 ]
                 for filename, device_name, mode, path, open_theme in shots:
                     device = dict(playwright.devices[device_name])

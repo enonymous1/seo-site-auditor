@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.1.0 — 2026-12-16
+## 0.2.0 (2026-12-17)
+
+- Research page in the UI (Audits | Research nav), rendered from
+  `docs/research.md` as the single source, live and in the frozen
+  demo: tool landscape with maintenance evidence, the 2026-12-16
+  benchmark, Lighthouse SEO audit breakdown mapped to our checks,
+  Python vs Node for SEO crawling, and a which-to-pick guide.
+  `docs/comparison.md` is consolidated into it and removed.
+- Two new checks (43 total) closing the Lighthouse gaps:
+  `generic-link-text` and `uncrawlable-anchor`.
+- Common footer on every page (version, scope, Research/GitHub/MIT
+  links, self-hosted privacy note; static-demo label when frozen).
+- Em dashes removed from user-facing copy throughout.
+
+## 0.1.0 (2026-12-16)
 
 - Initial release: polite same-origin crawler (robots.txt by default,
   crawl-delay, 429 abort, SSRF guard), 41 severity-ranked

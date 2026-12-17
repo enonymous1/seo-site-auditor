@@ -139,3 +139,40 @@ def test_relative_canonical_and_invalid_robots_line():
     codes = {f.code for f in run_checks(site)}
     assert "relative-canonical" in codes
     assert "invalid-robots-txt" in codes
+
+
+def test_generic_link_text_and_uncrawlable_anchors():
+    body = (
+        b'<html lang="en"><head><title>Anchor Fixture Page</title></head><body>'
+        b"<h1>Anchors</h1>"
+        b'<a href="/target">click here</a>'
+        b'<a href="/other">Read more</a>'
+        b'<a href="/good">Descriptive destination label</a>'
+        b'<a href="javascript:void(0)">Do a thing</a>'
+        b'<a href="">Empty href</a>'
+        b"<a>No href at all</a>"
+        b"</body></html>"
+    )
+    pages = {
+        "/robots.txt": (404, "text/plain", b"", {}),
+        "/": (200, "text/html", body, {}),
+        "/sitemap.xml": (404, "text/plain", b"", {}),
+    }
+
+    def handler(request):
+        status, ctype, content, headers = pages.get(request.url.path, (404, "text/html", b"", {}))
+        return httpx.Response(status, content=content, headers={"content-type": ctype, **headers})
+
+    config = CrawlConfig(start_url="https://fixture.test/", delay_seconds=0, max_depth=0)
+    site = Crawler(config, transport=httpx.MockTransport(handler)).crawl()
+    findings = run_checks(site)
+    by_code = {f.code: f for f in findings}
+    assert "generic-link-text" in by_code
+    assert "2 generic link(s)" in by_code["generic-link-text"].evidence
+    assert "click here" in by_code["generic-link-text"].evidence
+    assert by_code["generic-link-text"].severity == "low"
+    assert "uncrawlable-anchor" in by_code
+    assert "3 anchor(s)" in by_code["uncrawlable-anchor"].evidence
+    assert "javascript:void(0)" in by_code["uncrawlable-anchor"].evidence
+    assert by_code["uncrawlable-anchor"].severity == "medium"
+    assert len(CHECKS) == 43

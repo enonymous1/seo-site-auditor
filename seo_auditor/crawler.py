@@ -75,6 +75,7 @@ class PageData:
     jsonld_blocks: list[str] = field(default_factory=list)
     images: list[dict] = field(default_factory=list)
     internal_links: list[str] = field(default_factory=list)
+    anchors: list[dict] = field(default_factory=list)
     external_links: list[str] = field(default_factory=list)
     word_count: int = 0
     content_hash: str = ""
@@ -338,7 +339,7 @@ class Crawler:
             if resp.status_code == 429:
                 page.status = 429
                 page.final_url = current
-                page.error = "HTTP 429 (rate limited) — crawl aborted"
+                page.error = "HTTP 429 (rate limited): crawl aborted"
                 return page
             if resp.status_code in REDIRECT_STATUSES and resp.headers.get("location"):
                 target = normalize_url(urljoin(current, resp.headers["location"]))
@@ -410,6 +411,13 @@ class Crawler:
                     "alt": img.get("alt"),
                 }
             )
+        page.anchors = [
+            {
+                "text": anchor.get_text(" ", strip=True),
+                "href": anchor.get("href"),
+            }
+            for anchor in soup.find_all("a")
+        ]
         internal: list[str] = []
         external: list[str] = []
         for anchor in soup.find_all("a", href=True):

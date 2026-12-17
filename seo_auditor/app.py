@@ -7,6 +7,7 @@ import io
 import json
 import os
 import threading
+from pathlib import Path
 
 from flask import (
     Flask,
@@ -23,6 +24,7 @@ from . import __version__
 from .checks import CHECKS, run_checks
 from .crawler import CrawlConfig, Crawler, SSRFBlocked
 from .db import Database, seed_demo
+from .markdown import render_markdown
 
 
 def create_app(db_path: str | None = None, static_demo: bool = False) -> Flask:
@@ -84,6 +86,10 @@ def create_app(db_path: str | None = None, static_demo: bool = False) -> Flask:
 
         threading.Thread(target=worker, daemon=True).start()
         return redirect(url_for("run_detail", run_id=run_id))
+
+    @app.get("/research/")
+    def research():
+        return render_template("research.html", research_html=render_markdown(_research_text()))
 
     @app.get("/runs/<int:run_id>")
     def run_detail(run_id: int):
@@ -185,3 +191,27 @@ def _form_float(name: str, default: float) -> float:
         return float(request.form.get(name, default))
     except (TypeError, ValueError):
         return default
+
+
+def _research_text() -> str:
+    """Load docs/research.md, the single source for the research page.
+
+    Looked up relative to the repo checkout (and the Docker image, which
+    copies docs/), with an env override. A bare wheel install has no
+    docs/, so it gets a short pointer instead of a 500.
+    """
+    candidates = []
+    override = os.environ.get("SEO_AUDITOR_RESEARCH_MD")
+    if override:
+        candidates.append(Path(override))
+    candidates.append(Path(__file__).resolve().parent.parent / "docs" / "research.md")
+    candidates.append(Path.cwd() / "docs" / "research.md")
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate.read_text(encoding="utf-8")
+    return (
+        "# Research\n\n"
+        "The research notes live in `docs/research.md` in the repository: "
+        "[github.com/enonymous1/seo-site-auditor]"
+        "(https://github.com/enonymous1/seo-site-auditor).\n"
+    )
