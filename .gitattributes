@@ -1,0 +1,3 @@
+# Start scripts: line endings are load-bearing on each platform.
+start.bat text eol=crlf
+start.sh text eol=lf

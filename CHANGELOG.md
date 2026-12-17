@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 (2026-12-17)
+
+- Easy local startup: `start.bat` (Windows, double-click) and
+  `start.sh` (macOS/Linux) create `.venv` and install the package on
+  first run only, then start the web UI. New `seo-auditor serve
+  --open` flag opens the default browser at the actual bound URL
+  after port probing; a browser launch failure never stops the
+  server. README quick start now leads with the start scripts and
+  gives the Windows PowerShell commands. No crawler, check, or UI
+  behavior changes.
+
 ## 0.3.0 (2026-12-17)
 
 - Seeded demo variety: the single 3-page demo audit is replaced by

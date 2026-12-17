@@ -42,6 +42,37 @@ Captured from the same seeded fictional demo data as the frozen Pages site
 | --- | --- |
 | ![Research page mobile dark](screenshots/research-mobile-dark.png) | |
 
+## Quick start (local, easiest)
+
+Windows: double-click `start.bat` in the repo folder. macOS/Linux:
+run `./start.sh`. On first run the script creates `.venv` and
+installs the package (progress shown in the window); after that it
+just starts the server and opens your browser at the bound URL
+(http://127.0.0.1:8765/ unless that port is busy, in which case it
+probes upward and opens the port it actually got). Close the window
+or press Ctrl+C to stop. Audit history persists in
+`seo-auditor.sqlite3` in the repo folder, and first run seeds four
+clearly-labelled fictional demo audits so the UI is not empty (see
+the Docker section below for what they are). An existing database is
+never reseeded or modified. Python 3.11 or newer must be installed;
+the script says so and pauses if it cannot find it.
+
+Manual equivalent, Windows PowerShell (first two lines one-time):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -e .
+.venv\Scripts\seo-auditor serve --open
+```
+
+Manual equivalent, macOS/Linux:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e .
+.venv/bin/seo-auditor serve --open
+```
+
 ## Quick start (Docker)
 
 ```bash
@@ -58,14 +89,6 @@ robots-blocked site. Each is generated at seed time by running the real
 crawler and checks against in-repo fixture sites on `.test` domains, so
 the findings and exports are genuine tool output. An existing database
 is never reseeded or modified.
-
-## Quick start (Python)
-
-```bash
-python -m venv .venv
-.venv/bin/pip install -e .
-.venv/bin/seo-auditor serve            # http://127.0.0.1:8765/ (probes upward if busy)
-```
 
 ## CLI (headless / CI)
 

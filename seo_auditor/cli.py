@@ -8,6 +8,8 @@ import io
 import json
 import socket
 import sys
+import threading
+import webbrowser
 
 from . import __version__
 from .checks import SEVERITY_ORDER, run_checks, summarise
@@ -76,6 +78,23 @@ def _audit(args: argparse.Namespace) -> int:
     return 0
 
 
+def _open_browser(url: str) -> bool:
+    """Open the default browser; failure is reported, never fatal."""
+    try:
+        return bool(webbrowser.open(url))
+    except Exception as exc:  # noqa: BLE001 - browser launch must not kill serve
+        print(f"Could not open a browser ({exc}); open {url} manually.", flush=True)
+        return False
+
+
+def _open_browser_later(url: str, delay: float = 0.75) -> threading.Timer:
+    """Schedule the browser open so the server is listening first."""
+    timer = threading.Timer(delay, _open_browser, args=(url,))
+    timer.daemon = True
+    timer.start()
+    return timer
+
+
 def _serve(args: argparse.Namespace) -> int:
     from .app import create_app
 
@@ -88,7 +107,10 @@ def _serve(args: argparse.Namespace) -> int:
                 continue
         if candidate != port:
             print(f"Port {port} busy; using {candidate}", flush=True)
-        print(f"seo-site-auditor {__version__} at http://{args.host}:{candidate}/", flush=True)
+        url = f"http://{args.host}:{candidate}/"
+        print(f"seo-site-auditor {__version__} at {url}", flush=True)
+        if getattr(args, "open", False):
+            _open_browser_later(url)
         create_app(db_path=args.db).run(host=args.host, port=candidate)
         return 0
     print(f"No free port in {port}..{port + 9}", file=sys.stderr)
@@ -135,6 +157,11 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--db", default="seo-auditor.sqlite3")
+    serve.add_argument(
+        "--open",
+        action="store_true",
+        help="Open the web UI in the default browser once serving",
+    )
     serve.set_defaults(func=_serve)
 
     freeze_cmd = sub.add_parser("freeze", help="Build the frozen seeded-demo static site")

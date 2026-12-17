@@ -8,7 +8,10 @@ Docker, CLI. Defining constraints: polite crawling (robots by default,
 ## Commands
 
 - Install: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"` (Python >= 3.11)
-- Dev/run: `.venv/bin/seo-auditor serve` · Docker: `docker compose up --build`
+- Dev/run: `.venv/bin/seo-auditor serve` (`--open` opens the browser at
+  the bound URL) · easy start: `start.bat` (Windows) / `./start.sh`
+  (first run creates `.venv` and installs) · Docker:
+  `docker compose up --build`
 - Audit: `.venv/bin/seo-auditor audit <url> --format json`
 - Freeze demo: `python scripts/freeze.py --out build/demo`
 - Test: `.venv/bin/python -m pytest -q` · Single test: `.venv/bin/python -m pytest -q tests/test_crawler_checks.py -k robots`
